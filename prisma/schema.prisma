@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum StatutSeance {
+  PLANIFIEE
+  FAITE
+  MANQUEE
+}
+
+enum StatutAnalyse {
+  REUSSIE
+  ECHEC
+}
+
+model User {
+  id           String   @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String   @unique
+  passwordHash String
+  major        String? //Optional
+  role         Role     @default(STUDENT)
+  suspended    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  subjects       Subject[]
+  availabilities Availability[]
+  plans          Plan[]
+  analyses       TextAnalysis[]
+}
+
+model Subject {
+  id          String    @id @default(cuid())
+  name        String
+  color       String
+  coefficient Int
+  difficulty  Int
+  examDate    DateTime
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions    Session[]
+
+  @@index([userId])
+}
+
+model Availability {
+  id           String @id @default(cuid())
+  dayOfWeek    Int
+  startMinutes Int
+  endMinutes   Int
+  userId       String
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Plan {
+  id        String    @id @default(cuid())
+  createdAt DateTime  @default(now())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions  Session[]
+
+  @@index([userId])
+}
+
+model Session {
+  id        String       @id @default(cuid())
+  start     DateTime
+  end       DateTime
+  status    StatutSeance @default(PLANIFIEE)
+  planId    String
+  plan      Plan         @relation(fields: [planId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([planId])
+  @@index([subjectId])
+}
+
+model TextAnalysis {
+  id          String        @id @default(cuid())
+  rawText     String
+  status      StatutAnalyse
+  result      Json?
+  assumptions String[]
+  createdAt   DateTime      @default(now())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
