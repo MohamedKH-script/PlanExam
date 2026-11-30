@@ -12,15 +12,15 @@ enum Role {
   ADMIN
 }
 
-enum StatutSeance {
-  PLANIFIEE
-  FAITE
-  MANQUEE
+enum SessionStatus {
+  PLANNED
+  DONE
+  MISSED
 }
 
-enum StatutAnalyse {
-  REUSSIE
-  ECHEC
+enum AnalysisStatus {
+  SUCCESS
+  FAILED
 }
 
 model User {
@@ -76,28 +76,28 @@ model Plan {
 }
 
 model Session {
-  id        String       @id @default(cuid())
+  id        String        @id @default(cuid())
   start     DateTime
   end       DateTime
-  status    StatutSeance @default(PLANIFIEE)
+  status    SessionStatus @default(PLANNED)
   planId    String
-  plan      Plan         @relation(fields: [planId], references: [id], onDelete: Cascade)
+  plan      Plan          @relation(fields: [planId], references: [id], onDelete: Cascade)
   subjectId String
-  subject   Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  subject   Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
   @@index([planId])
   @@index([subjectId])
 }
 
 model TextAnalysis {
-  id          String        @id @default(cuid())
+  id          String         @id @default(cuid())
   rawText     String
-  status      StatutAnalyse
+  status      AnalysisStatus
   result      Json?
   assumptions String[]
-  createdAt   DateTime      @default(now())
+  createdAt   DateTime       @default(now())
   userId      String
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }

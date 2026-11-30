@@ -2,10 +2,10 @@
 CREATE TYPE "Role" AS ENUM ('STUDENT', 'ADMIN');
 
 -- CreateEnum
-CREATE TYPE "StatutSeance" AS ENUM ('PLANIFIEE', 'FAITE', 'MANQUEE');
+CREATE TYPE "SessionStatus" AS ENUM ('PLANNED', 'DONE', 'MISSED');
 
 -- CreateEnum
-CREATE TYPE "StatutAnalyse" AS ENUM ('REUSSIE', 'ECHEC');
+CREATE TYPE "AnalysisStatus" AS ENUM ('SUCCESS', 'FAILED');
 
 -- CreateTable
 CREATE TABLE "User" (
@@ -60,7 +60,7 @@ CREATE TABLE "Session" (
     "id" TEXT NOT NULL,
     "start" TIMESTAMP(3) NOT NULL,
     "end" TIMESTAMP(3) NOT NULL,
-    "status" "StatutSeance" NOT NULL DEFAULT 'PLANIFIEE',
+    "status" "SessionStatus" NOT NULL DEFAULT 'PLANNED',
     "planId" TEXT NOT NULL,
     "subjectId" TEXT NOT NULL,
 
@@ -71,7 +71,7 @@ CREATE TABLE "Session" (
 CREATE TABLE "TextAnalysis" (
     "id" TEXT NOT NULL,
     "rawText" TEXT NOT NULL,
-    "status" "StatutAnalyse" NOT NULL,
+    "status" "AnalysisStatus" NOT NULL,
     "result" JSONB,
     "assumptions" TEXT[],
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
