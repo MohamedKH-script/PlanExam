@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PlanExam
 
-## Getting Started
+PlanExam is a web app that builds a personal exam revision schedule for you.
 
-First, run the development server:
+Describe your situation in plain language (for example: "I have 4 exams, maths is the hardest, and I'm free in the evenings and on weekends"), check what the AI understood, and get a schedule in a calendar. If you miss a session, the schedule is recalculated automatically.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+University mini-project at ISI (Higher Institute of Computer Science), L2-CS (CS), 2026/2027.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Table of contents
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Features
 
-## Learn More
+- Sign up, log in, and manage your profile
+- Add your subjects (coefficient, difficulty, exam date) and weekly availability
+- Describe your situation in free text and let the AI extract the data
+- Review and correct the extracted data before it is saved
+- Manual entry as a fallback if the AI is unavailable
+- Automatic revision schedule based on subject priority
+- Calendar view (day and week)
+- Mark sessions as done or missed, with automatic rescheduling
+- Progress overview per subject
+- Admin area to manage users and see usage statistics
 
-To learn more about Next.js, take a look at the following resources:
+## Tech stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Framework:** Next.js 16 (App Router), React, TypeScript
+- **Styling:** Tailwind CSS
+- **Database:** PostgreSQL on Neon, with Prisma
+- **Authentication:** Auth.js
+- **Validation:** Zod
+- **Calendar:** FullCalendar
+- **Tests:** Vitest and Playwright
+- **Hosting:** Vercel, with GitHub Actions for CI
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Getting started
 
-## Deploy on Vercel
+You need Node.js 22 or newer, Git, and a free [Neon](https://neon.com) account with a PostgreSQL project.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Clone the project and install the dependencies:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   git clone <repository-url>
+   cd planexam
+   npm install
+   ```
+
+2. Create your environment file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Then fill in `.env`. Both database URLs come from the Neon console (**Connect** button): the pooled one (with `-pooler` in the host) goes in `DATABASE_URL`, and the direct one goes in `DATABASE_URL_UNPOOLED`. Also set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and, optionally, `DEMO_PASSWORD`.
+
+3. Set up the database:
+
+   ```bash
+   npx prisma migrate dev
+   npx prisma generate
+   npx prisma db seed
+   ```
+
+   The seed creates an admin account and a demo student with a few sample subjects.
+
+4. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open <http://localhost:3000>.
+
+To run the tests: `npm test`.
