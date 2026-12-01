@@ -32,3 +32,19 @@ export type Candidate = {
     score: number;
     count: number
 };
+
+export type SessionStatus= "PLANNED" | "DONE" | "MISSED";
+
+export type ExistingSession = PlannedSession & {
+    id: string;
+    status: SessionStatus;
+}
+
+export type ReplanInput =PlanInput & {
+    existing: ExistingSession[]
+};
+
+export type ReplanResult = {
+    kept:ExistingSession[],
+    created: PlannedSession[]
+}

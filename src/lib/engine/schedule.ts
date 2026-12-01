@@ -1,13 +1,12 @@
 import { daysUntilExam, priorityScore } from "./priority";
 import { buildWindows, splitIntoBlocks } from "./slots";
-import type { PlanInput, PlannedSession, Subject } from "./types";
+import type {PlanInput, PlannedSession, TimeWindow, Candidate} from "./types";
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+export const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const EPSILON = 1e-9; // two values closer than this count as a tie
 
-type Candidate = { subject: Subject; score: number; count: number };
 
-function utcMidnight(date: Date): number {
+export function utcMidnight(date: Date): number {
     return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 }
 
@@ -45,22 +44,9 @@ function pickBest(pool:Candidate[]):Candidate{
     }
     return best;
 }
-export function generatePlan({ subjects, availability, today }: PlanInput): PlannedSession[] {
-    const candidates: Candidate[] = subjects
-        .map((subject) => ({ subject, score: priorityScore(subject, today), count: 0 }))
-        .filter((c) => c.score > 0);
 
-    if (candidates.length === 0 || availability.length === 0) return [];
-
-    const firstDay = new Date(utcMidnight(today) + MS_PER_DAY);
-    const lastExam = Math.max(...candidates.map((c) => utcMidnight(c.subject.examDate)));
-    const lastDay = new Date(lastExam - MS_PER_DAY);
-    if (lastDay.getTime() < firstDay.getTime()) return [];
-
-    const blocks = buildWindows(availability, firstDay, lastDay).flatMap(splitIntoBlocks);
-
-    const sessions: PlannedSession[] = [];
-
+export function fillBlocks(candidates: Candidate[], blocks:TimeWindow[], history:PlannedSession[]):PlannedSession[]{
+    const sessions = [...history];
     for (const block of blocks) {
         const eligible = candidates.filter((c)=>isEligible(c , block.start));
         if (eligible.length === 0) continue;
@@ -77,6 +63,22 @@ export function generatePlan({ subjects, availability, today }: PlanInput): Plan
             end: block.end,
         });
     }
+    return sessions.slice(history.length);
+}
 
-    return sessions;
+export function generatePlan({ subjects, availability, today }: PlanInput): PlannedSession[] {
+    const candidates: Candidate[] = subjects
+        .map((subject) => ({ subject, score: priorityScore(subject, today), count: 0 }))
+        .filter((c) => c.score > 0);
+
+    if (candidates.length === 0 || availability.length === 0) return [];
+
+    const firstDay = new Date(utcMidnight(today) + MS_PER_DAY);
+    const lastExam = Math.max(...candidates.map((c) => utcMidnight(c.subject.examDate)));
+    const lastDay = new Date(lastExam - MS_PER_DAY);
+    if (lastDay.getTime() < firstDay.getTime()) return [];
+
+    const blocks = buildWindows(availability, firstDay, lastDay).flatMap(splitIntoBlocks);
+
+    return fillBlocks(candidates , blocks , []);
 }
