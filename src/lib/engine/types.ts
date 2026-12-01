@@ -22,3 +22,13 @@ export type PlannedSession = {
     start: Date;
     end : Date;
 }
+export type PlanInput = {
+    subjects: Subject[];
+    availability: AvailabilitySlot[];
+    today: Date;
+}
+export type Candidate = {
+    subject: Subject;
+    score: number;
+    count: number
+};
