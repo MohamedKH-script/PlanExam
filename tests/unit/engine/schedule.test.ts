@@ -120,17 +120,31 @@ describe("generatePlan: rules", () => {
 });
 
 describe("generatePlan: sharing time (RG-03)", () => {
-    it("gives sessions in proportion to the priority scores (3 : 1)", () => {
+    it("gives sessions in proportion to the priority scores (2 : 1)", () => {
         const subjects = [
-            makeSubject({ id: "A", coefficient: 3, difficulty: 1, examDate: new Date("2026-12-31") }),
+            makeSubject({ id: "A", coefficient: 2, difficulty: 1, examDate: new Date("2026-12-31") }),
             makeSubject({ id: "B", coefficient: 1, difficulty: 1, examDate: new Date("2026-12-31") }),
         ];
         const plan = generatePlan({ subjects, availability: EVERY_DAY, today: TODAY });
         const a = countFor(plan, "A");
         const b = countFor(plan, "B");
-        console.log(plan);
+
         expect(a + b).toBe(plan.length);
-        expect(Math.abs(a - 3 * b)).toBeLessThanOrEqual(3);
+        expect(Math.abs(a - 2 * b)).toBeLessThanOrEqual(3);
+    });
+    it("RG-05: caps a dominant subject at two sessions in a row", () => {
+        const subjects = [
+            makeSubject({ id: "A", coefficient: 3, difficulty: 1, examDate: new Date("2026-12-31") }),
+            makeSubject({ id: "B", coefficient: 1, difficulty: 1, examDate: new Date("2026-12-31") }),
+        ];
+        const plan = generatePlan({ subjects, availability: EVERY_DAY, today: TODAY });
+
+        for (let i = 2; i < plan.length; i++) {
+            const threeInARow =
+                plan[i].subjectId === plan[i - 1].subjectId && plan[i].subjectId === plan[i - 2].subjectId;
+            expect(threeInARow).toBe(false);
+        }
+        expect(countFor(plan, "A")).toBeGreaterThan(countFor(plan, "B"));
     });
 
     it("gives more sessions to the subject with the higher priority", () => {

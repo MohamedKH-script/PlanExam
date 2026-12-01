@@ -20,6 +20,31 @@ function isBetter(a: Candidate, aValue: number, b: Candidate, bValue: number): b
     return a.subject.id < b.subject.id;
 }
 
+function isEligible(candidate: Candidate , start: Date):boolean{
+    return daysUntilExam(candidate.subject.examDate, start) >= 1;
+}
+
+function isOnEve(candidate:Candidate , start: Date):boolean{
+    return daysUntilExam(candidate.subject.examDate, start) === 1;
+}
+
+function isStreaking(s:PlannedSession[] , c:Candidate):boolean{
+    if(s.length <2)return false;
+    return (s[s.length-1].subjectId === c.subject.id && s[s.length-2].subjectId === c.subject.id);
+}
+
+function pickBest(pool:Candidate[]):Candidate{
+    let best = pool[0];
+    let bestValue = best.score /(best.count + 1);
+    for(const candidate of pool.slice(1)) {
+        const value = candidate.score / (candidate.count + 1);
+        if(isBetter(candidate, value, best, bestValue)){
+            best = candidate;
+            bestValue = value;
+        }
+    }
+    return best;
+}
 export function generatePlan({ subjects, availability, today }: PlanInput): PlannedSession[] {
     const candidates: Candidate[] = subjects
         .map((subject) => ({ subject, score: priorityScore(subject, today), count: 0 }))
@@ -37,27 +62,17 @@ export function generatePlan({ subjects, availability, today }: PlanInput): Plan
     const sessions: PlannedSession[] = [];
 
     for (const block of blocks) {
-        let best: Candidate | null = null;
-        let bestValue = 0;
+        const eligible = candidates.filter((c)=>isEligible(c , block.start));
+        if (eligible.length === 0) continue;
+        const withoutStreak =eligible.filter((c)=> !isStreaking(sessions , c));
+        const afterStreak = withoutStreak.length > 0 ? withoutStreak : eligible;
+        const onEve =afterStreak.filter((c)=>isOnEve(c , block.start));
+        const pool = onEve.length >0 ? onEve : afterStreak;
+        const chosen =pickBest(pool)
 
-        for (const candidate of candidates) {
-            // RG-01: never on or after the exam day.
-            if (daysUntilExam(candidate.subject.examDate, block.start) < 1) continue;
-
-            // RG-03: the more blocks a subject already got, the lower its value.
-            const value = candidate.score / (candidate.count + 1);
-
-            if (best === null || isBetter(candidate, value, best, bestValue)) {
-                best = candidate;
-                bestValue = value;
-            }
-        }
-
-        if (best === null) continue; // nobody can use this block
-
-        best.count += 1;
+        chosen.count += 1;
         sessions.push({
-            subjectId: best.subject.id,
+            subjectId: chosen.subject.id,
             start: block.start,
             end: block.end,
         });
