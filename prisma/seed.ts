@@ -7,7 +7,7 @@ const adapter = new PrismaNeon({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-    const adminEmail = process.env.ADMIN_EMAIL!;
+    const adminEmail = process.env.ADMIN_EMAIL!.trim().toLowerCase();
     const adminPassword = process.env.ADMIN_PASSWORD!;
 
     await prisma.user.upsert({
@@ -21,7 +21,7 @@ async function main() {
             role: "ADMIN",
         },
     });
-    const demoEmail = "Mohamed@demo.tn";
+    const demoEmail = "Mohamed@demo.tn".trim().toLowerCase();
     const demoPassword = process.env.DEMO_PASSWORD;
     if (!demoPassword) return;
 
