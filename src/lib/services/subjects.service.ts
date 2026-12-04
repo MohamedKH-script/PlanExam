@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 import type { CreateSubjectInput, UpdateSubjectInput } from "@/lib/validators/subjects";
-
-const PALETTE = ["#1F6F8B", "#D4F23B", "#0B0D0E", "#8FA3AB", "#E8A33D", "#7B6CF6", "#E0645C", "#3FB68B"];
+import { SUBJECT_COLORS } from "@/lib/subjects";
+const PALETTE = SUBJECT_COLORS;
 
 export function listSubjects(userId: string) {
     return prisma.subject.findMany({ where: { userId }, orderBy: { examDate: "asc" } });
@@ -24,4 +24,8 @@ export async function updateSubject(userId: string, id: string, input: UpdateSub
 export async function deleteSubject(userId: string, id: string): Promise<boolean> {
     const { count } = await prisma.subject.deleteMany({ where: { id, userId } });
     return count > 0;
+}
+
+export function findSubject(userId: string, id: string) {
+    return prisma.subject.findFirst({ where: { id, userId } });
 }

@@ -66,7 +66,7 @@ export const NAV_ITEMS: NavItem[] = [
     {
         href: "/manual-entry",
         label: "Manual entry",
-        ready: false,
+        ready: true,
         icon: (
             <Icon>
                 <path d="M4 20h4L19 9l-4-4L4 16v4z" />
