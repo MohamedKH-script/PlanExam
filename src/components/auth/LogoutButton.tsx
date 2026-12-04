@@ -18,7 +18,7 @@ export function LogoutButton() {
 
     return (
         <Button type="button" variant="frosted" loading={loading} onClick={logout}>
-            Se déconnecter
+            Log out
         </Button>
     );
 }

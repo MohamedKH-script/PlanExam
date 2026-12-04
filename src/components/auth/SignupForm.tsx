@@ -7,9 +7,9 @@ import { Field } from "@/components/ui/Field";
 import { postJson } from "@/lib/api";
 
 function messageFor(status: number): string {
-    if (status === 409) return "Cet email est déjà utilisé. Essaie de te connecter.";
-    if (status === 0) return "Impossible de joindre le serveur. Vérifie ta connexion.";
-    return "Une erreur est survenue. Réessaie dans un instant.";
+    if (status === 409) return "This email is already in use. Try logging in.";
+    if (status === 0) return "Can't reach the server. Check your connection.";
+    return "Something went wrong. Please try again in a moment.";
 }
 
 export function SignupForm() {
@@ -74,7 +74,7 @@ export function SignupForm() {
             )}
             <div className="grid gap-4 sm:grid-cols-2">
                 <Field
-                    label="Prénom"
+                    label="First name"
                     name="firstName"
                     autoComplete="given-name"
                     required
@@ -82,7 +82,7 @@ export function SignupForm() {
                     error={fieldErrors.firstName?.[0]}
                 />
                 <Field
-                    label="Nom"
+                    label="Last name"
                     name="lastName"
                     autoComplete="family-name"
                     required
@@ -99,25 +99,25 @@ export function SignupForm() {
                 error={fieldErrors.email?.[0]}
             />
             <Field
-                label="Mot de passe"
+                label="Password"
                 name="password"
                 type="password"
                 autoComplete="new-password"
                 required
                 minLength={8}
                 maxLength={72}
-                hint="Au moins 8 caractères."
+                hint="At least 8 characters."
                 error={fieldErrors.password?.[0]}
             />
             <Field
-                label="Filière (optionnel)"
+                label="Major (optional)"
                 name="major"
                 maxLength={100}
-                placeholder="Ex. Informatique"
+                placeholder="e.g. Computer Science"
                 error={fieldErrors.major?.[0]}
             />
             <Button type="submit" loading={loading} className="mt-2 w-full">
-                Créer mon compte
+                Create my account
             </Button>
         </form>
     );

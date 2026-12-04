@@ -7,10 +7,10 @@ import { Field } from "@/components/ui/Field";
 import { postJson } from "@/lib/api";
 
 function messageFor(status: number): string {
-    if (status === 401) return "Email ou mot de passe incorrect.";
-    if (status === 403) return "Ce compte a été suspendu.";
-    if (status === 0) return "Impossible de joindre le serveur. Vérifie ta connexion.";
-    return "Une erreur est survenue. Réessaie dans un instant.";
+    if (status === 401) return "Incorrect email or password.";
+    if (status === 403) return "This account has been suspended.";
+    if (status === 0) return "Can't reach the server. Check your connection.";
+    return "Something went wrong. Please try again in a moment.";
 }
 
 export function LoginForm() {
@@ -67,7 +67,7 @@ export function LoginForm() {
                 error={fieldErrors.email?.[0]}
             />
             <Field
-                label="Mot de passe"
+                label="Password"
                 name="password"
                 type="password"
                 autoComplete="current-password"
@@ -75,7 +75,7 @@ export function LoginForm() {
                 error={fieldErrors.password?.[0]}
             />
             <Button type="submit" loading={loading} className="mt-2 w-full">
-                Se connecter
+                Log in
             </Button>
         </form>
     );

@@ -3,21 +3,21 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
 
-export const metadata: Metadata = { title: "Inscription — PlanExam" };
+export const metadata: Metadata = { title: "Sign up — PlanExam" };
 
 export default function SignupPage() {
     return (
         <AuthShell
-            title="Crée ton compte"
-            subtitle="Quelques secondes pour commencer à planifier tes révisions."
+            title="Create your account"
+            subtitle="It only takes a few seconds to start planning your revision."
             footer={
                 <>
-                    Déjà inscrit ?{" "}
+                    Already registered?{" "}
                     <Link
                         href="/login"
                         className="font-medium text-teal-deep underline-offset-4 hover:underline"
                     >
-                        Se connecter
+                        Log in
                     </Link>
                 </>
             }

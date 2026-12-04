@@ -35,7 +35,7 @@ export function Button({
             aria-busy={loading || undefined}
             {...props}
         >
-            {loading ? "Chargement…" : children}
+            {loading ? "Loading…" : children}
         </button>
     );
 }
