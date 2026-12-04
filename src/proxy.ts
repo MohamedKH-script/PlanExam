@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { decideAccess } from "@/lib/auth/access";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
-import {cookies} from "next/headers";
 
 export async function proxy(req: NextRequest) {
     const session = await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value);

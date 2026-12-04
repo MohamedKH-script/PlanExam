@@ -45,7 +45,7 @@ describe("signupSchema", () => {
     it("rejects empty or missing names", () => {
         expect(signupSchema.safeParse({ ...valid, firstName: "   " }).success).toBe(false);
         expect(signupSchema.safeParse({ ...valid, lastName: "" }).success).toBe(false);
-        const { firstName: _omit, ...withoutFirstName } = valid;
+        const withoutFirstName = Object.fromEntries(Object.entries(valid).filter(([key]) => key !== "firstName"));
         expect(signupSchema.safeParse(withoutFirstName).success).toBe(false);
     });
 

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { postJson } from "@/lib/api";
+import { homePathFor, type AppRole } from "@/lib/routes";
 
 function messageFor(status: number): string {
     if (status === 401) return "Incorrect email or password.";
@@ -29,13 +30,13 @@ export function LoginForm() {
         setFormError(null);
         setFieldErrors({});
 
-        const result = await postJson("/api/login", {
+        const result = await postJson<{ user: { role: AppRole } }>("/api/login", {
             email: String(form.get("email") ?? ""),
             password: String(form.get("password") ?? ""),
         });
 
         if (result.ok) {
-            router.push("/dashboard");
+            router.push(homePathFor(result.data.user.role));
             router.refresh();
             return;
         }

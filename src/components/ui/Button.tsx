@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 type Variant = "primary" | "frosted" | "accent";
 
 const base =
-    "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium " +
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium " +
     "transition-[opacity,background-color,transform] duration-150 " +
     "disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98]";
 
@@ -26,10 +26,12 @@ export function Button({
                            className,
                            children,
                            disabled,
+                           type = "button", // never submits a form by accident; pass type="submit" explicitly
                            ...props
                        }: Props) {
     return (
         <button
+            type={type}
             className={cn(base, variants[variant], className)}
             disabled={disabled || loading}
             aria-busy={loading || undefined}
@@ -39,7 +41,6 @@ export function Button({
         </button>
     );
 }
-
 
 export function ButtonLink({
                                variant = "primary",

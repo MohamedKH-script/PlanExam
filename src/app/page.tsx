@@ -3,11 +3,12 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { FeatureCards } from "@/components/landing/FeatureCards";
+import { homePathFor } from "@/lib/routes";
 
 export default async function HomePage() {
     // Logged-in students go straight to their dashboard.
     const user = await getCurrentUser();
-    if (user) redirect("/dashboard");
+    if (user) redirect(homePathFor(user.role));
 
     return (
         <main className="mx-auto max-w-6xl p-3 sm:p-6">
