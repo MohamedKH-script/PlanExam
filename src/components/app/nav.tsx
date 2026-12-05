@@ -75,6 +75,17 @@ export const NAV_ITEMS: NavItem[] = [
         ),
     },
     {
+        href: "/availability",
+        label: "Availability",
+        ready: true,
+        icon: (
+            <Icon>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+            </Icon>
+        ),
+    },
+    {
         href: "/profile",
         label: "Profile",
         ready: false,

@@ -8,7 +8,7 @@ export type ApiResult<T> =
     | { ok: false; status: number; error: ApiError };
 
 async function request<T>(
-    method: "POST" | "PATCH" | "DELETE",
+    method: "POST" |"PUT" | "PATCH" | "DELETE",
     url: string,
     body?: unknown,
 ): Promise<ApiResult<T>> {
@@ -31,6 +31,10 @@ async function request<T>(
  * status 0 means the server could not be reached. */
 export function postJson<T = unknown>(url: string, body?: unknown) {
     return request<T>("POST", url, body);
+}
+
+export function putJson<T = unknown>(url: string, body?: unknown) {
+    return request<T>("PUT", url, body);
 }
 
 export function patchJson<T = unknown>(url: string, body?: unknown) {
