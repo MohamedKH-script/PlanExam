@@ -6,7 +6,8 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import { patchJson, postJson } from "@/lib/api";
-import { SUBJECT_COLORS, type SubjectDTO } from "@/lib/subjects";
+import { SUBJECT_COLORS } from "@/lib/colors";
+import type { SubjectDTO } from "@/lib/subjects";
 
 type Props = {
     /** Pass a subject to edit it; leave out to add a new one. */
@@ -174,18 +175,18 @@ export function SubjectForm({ subject }: Props) {
                             </label>
                         )}
                         {SUBJECT_COLORS.map((c) => (
-                            <label key={c} className="relative">
+                            <label key={c.bg} className="relative">
                                 <input
                                     type="radio"
                                     name="color"
-                                    value={c}
-                                    aria-label={`Color ${c}`}
-                                    defaultChecked={subject?.color.toLowerCase() === c.toLowerCase()}
+                                    value={c.bg}
+                                    aria-label={`Color ${c.name}`}
+                                    defaultChecked={subject?.color.toLowerCase() === c.bg.toLowerCase()}
                                     className="peer sr-only"
                                 />
                                 <span
-                                    className={`${choice} block size-10 rounded-full border border-ink/15 peer-checked:ring-2 peer-checked:ring-teal-deep peer-checked:ring-offset-2`}
-                                    style={{ backgroundColor: c }}
+                                    className={`${choice} block size-10 rounded-full border-2 peer-checked:ring-2 peer-checked:ring-teal-deep peer-checked:ring-offset-2`}
+                                    style={{ backgroundColor: c.bg, borderColor: c.text }}
                                 />
                             </label>
                         ))}

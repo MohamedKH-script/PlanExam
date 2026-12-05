@@ -44,7 +44,7 @@ export const NAV_ITEMS: NavItem[] = [
     {
         href: "/planning",
         label: "Planning",
-        ready: false,
+        ready: true,
         icon: (
             <Icon>
                 <rect x="3" y="4.5" width="18" height="16" rx="3" />

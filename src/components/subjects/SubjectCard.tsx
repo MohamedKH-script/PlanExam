@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { deleteJson } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { ColorDot } from "@/components/subjects/ColorDot";
 import {
     countdownLabel,
     daysUntil,
@@ -75,11 +76,7 @@ export function SubjectCard({ subject, now }: { subject: SubjectDTO; now: string
         <Card className="flex flex-col gap-5">
             <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-          <span
-              aria-hidden="true"
-              className="size-3 shrink-0 rounded-full border border-ink/15"
-              style={{ backgroundColor: subject.color }}
-          />
+                    <ColorDot color={subject.color} className="size-3.5" />
                     <h3 className="truncate text-lg font-medium">{subject.name}</h3>
                 </div>
                 <Chip className="shrink-0">{countdownLabel(days)}</Chip>

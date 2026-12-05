@@ -1,5 +1,6 @@
 export type ApiError = {
     error?: string;
+    reason?: string;
     fields?: Record<string, string[] | undefined>;
 };
 

@@ -45,17 +45,6 @@ export function formatExamDate(iso: string): string {
         timeZone: "UTC",
     }).format(new Date(iso));
 }
-// Colors a subject can have. The server picks one of these when none is sent.
-export const SUBJECT_COLORS = [
-    "#1F6F8B",
-    "#D4F23B",
-    "#0B0D0E",
-    "#8FA3AB",
-    "#E8A33D",
-    "#7B6CF6",
-    "#E0645C",
-    "#3FB68B",
-] as const;
 
 // Converts a database row into the shape the browser receives.
 export function toSubjectDTO(row: {
