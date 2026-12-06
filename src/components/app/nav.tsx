@@ -88,7 +88,7 @@ export const NAV_ITEMS: NavItem[] = [
     {
         href: "/profile",
         label: "Profile",
-        ready: false,
+        ready: true,
         icon: (
             <Icon>
                 <circle cx="12" cy="8" r="4" />
