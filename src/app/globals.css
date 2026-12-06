@@ -270,23 +270,43 @@
   padding-left: 4px;
 }
 
-/* Status shown with text, not only color */
-.planexam-cal .fc .status-done .fc-event-title::before,
-.planexam-cal .fc .status-done .fc-list-event-title a::before {
+/* Status shown with text, not only color.
+   renderEventContent puts .fc-event-title on the title in every view. */
+.planexam-cal .fc .status-done .fc-event-title::before {
   content: "✓ ";
 }
 .planexam-cal .fc .status-missed {
   opacity: 0.55;
 }
-.planexam-cal .fc .status-missed .fc-event-title,
-.planexam-cal .fc .status-missed .fc-list-event-title a {
+.planexam-cal .fc .status-missed .fc-event-title {
   text-decoration: line-through;
 }
-.planexam-cal .fc .status-missed .fc-event-title::before,
-.planexam-cal .fc .status-missed .fc-list-event-title a::before {
+.planexam-cal .fc .status-missed .fc-event-title::before {
   content: "Missed · ";
   display: inline-block;
   text-decoration: none;
+}
+.planexam-cal .fc .fc-list-event {
+  cursor: pointer;
+}
+
+/* Remove FullCalendar's dark focus overlay, keep a clean ring for keyboard users */
+.planexam-cal .fc .fc-event:focus::before,
+.planexam-cal .fc .fc-event:focus::after,
+.planexam-cal .fc .fc-event-selected::before,
+.planexam-cal .fc .fc-event-selected::after {
+  display: none;
+}
+.planexam-cal .fc .fc-event:focus,
+.planexam-cal .fc .fc-event-selected {
+  box-shadow: none;
+}
+.planexam-cal .fc .fc-timegrid-event:focus {
+  box-shadow: 0 2px 8px rgba(15, 27, 34, 0.06);
+}
+.planexam-cal .fc .fc-event:focus-visible {
+  outline: 2px solid var(--color-teal-deep);
+  outline-offset: 2px;
 }
 
 /* List view (phones) */

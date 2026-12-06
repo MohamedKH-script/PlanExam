@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"; // NEW: added useState
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
-import type { EventContentArg } from "@fullcalendar/core";
+import type { EventContentArg, EventMountArg } from "@fullcalendar/core"; // NEW: added EventMountArg
 import enGbLocale from "@fullcalendar/core/locales/en-gb";
 import { Chip } from "@/components/ui/Chip";
+import { SessionDialog } from "@/components/planning/SessionDialog"; // NEW
 import type { SessionDTO } from "@/lib/plan";
 import {
     addDays,
@@ -31,6 +32,19 @@ function useIsMobile(): boolean | null {
         () => window.matchMedia(MOBILE_QUERY).matches,
         () => null,
     );
+}
+
+/** Makes an event reachable with Tab and activatable with Enter or Space. */ // NEW (whole function)
+function makeKeyboardActivatable(info: EventMountArg) {
+    const el = info.el;
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            el.click();
+        }
+    });
 }
 
 function renderEventContent(eventInfo: EventContentArg) {
@@ -61,7 +75,7 @@ function renderEventContent(eventInfo: EventContentArg) {
         return <span className="fc-event-title font-semibold">{event.title}</span>;
     }
 
-    // 3. Week TimeGrid View (your working layout!)
+    // 3. Week TimeGrid View
     const durationMinutes =
         event.start && event.end
             ? Math.round((event.end.getTime() - event.start.getTime()) / 60000)
@@ -105,6 +119,11 @@ type Props = {
 export function PlanCalendar({ sessions, now }: Props) {
     const calendarRef = useRef<FullCalendar>(null);
     const isMobile = useIsMobile();
+
+    // NEW: which session is open in the panel (null = panel closed)
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    // NEW: looked up from the latest sessions, so it stays correct after a refresh
+    const selected = sessions.find((s) => s.id === selectedId) ?? null;
 
     const events = useMemo(() => toCalendarEvents(sessions), [sessions]);
     const range = useMemo(() => timeRange(sessions), [sessions]);
@@ -180,6 +199,11 @@ export function PlanCalendar({ sessions, now }: Props) {
                         height="auto"
                         dayMaxEvents={3}
                         noEventsContent="No sessions this week"
+                        eventClick={(info) => { // NEW: clicking a session remembers which one
+                            info.jsEvent.preventDefault();
+                            setSelectedId(info.event.id);
+                        }}
+                        eventDidMount={makeKeyboardActivatable} // NEW: keyboard access
                     />
                 )}
             </div>
@@ -201,6 +225,9 @@ export function PlanCalendar({ sessions, now }: Props) {
                     </li>
                 ))}
             </ul>
+
+            {/* NEW: the panel. It opens when `selected` is not null. */}
+            <SessionDialog session={selected} onCloseAction={() => setSelectedId(null)} />
         </div>
     );
 }
