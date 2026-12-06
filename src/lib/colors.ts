@@ -43,3 +43,10 @@ export function subjectTextColor(bg: string): string {
 export function subjectAccentColor(bg: string): string {
     return findPaletteColor(bg)?.text ?? bg;
 }
+
+/** The first palette color that is not in `used`; when all are taken, it starts over. */
+export function pickSubjectColor(used: string[]): string {
+    const taken = new Set(used.map((color) => color.toLowerCase()));
+    const free = SUBJECT_COLORS.find((c) => !taken.has(c.bg.toLowerCase()));
+    return (free ?? SUBJECT_COLORS[used.length % SUBJECT_COLORS.length]).bg;
+}

@@ -5,13 +5,17 @@ import type { RawAnalysis } from "@/lib/analysis/schema";
 
 // Check in Google AI Studio that this model has free usage. If it does not,
 // pick a Flash-Lite model there and set ANALYSIS_MODEL.
-const DEFAULT_MODEL = "gemini-3.5-flash";
-const TIMEOUT_MS = 25_000;
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const TIMEOUT_MS = 20_000;
 
 export class AnalyzerError extends Error {
-    constructor(message: string) {
+    /** True when the provider is overloaded: trying again later is likely to work. */
+    readonly transient: boolean;
+
+    constructor(message: string, transient = false) {
         super(message);
         this.name = "AnalyzerError";
+        this.transient = transient;
     }
 }
 
@@ -136,16 +140,22 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
     return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-/** Sends the student's text to the model and returns its (not yet cleaned) answer. */
-export async function requestAnalysis(text: string, today: string): Promise<RawAnalysis> {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) throw new AnalyzerError("GEMINI_API_KEY is not set");
+/** Overload and rate-limit answers from Google: waiting a moment usually fixes them. */
+const TRANSIENT_STATUSES = new Set([429, 500, 503, 504]);
+const RETRY_DELAY_MS = 1500;
 
-    const ai = new GoogleGenAI({ apiKey });
+function isTransient(error: unknown): boolean {
+    const status = (error as { status?: unknown } | null)?.status;
+    return typeof status === "number" && TRANSIENT_STATUSES.has(status);
+}
 
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** One call to one model. */
+async function askModel(ai: GoogleGenAI, model: string, text: string, today: string): Promise<RawAnalysis> {
     const response = await withTimeout(
         ai.models.generateContent({
-            model: process.env.ANALYSIS_MODEL || DEFAULT_MODEL,
+            model,
             contents: `<student_text>\n${text}\n</student_text>`,
             config: {
                 systemInstruction: buildSystemPrompt(today),
@@ -170,4 +180,30 @@ export async function requestAnalysis(text: string, today: string): Promise<RawA
     if (!parsed.success) throw new AnalyzerError("The model returned data in an unexpected shape");
 
     return toRawAnalysis(parsed.data);
+}
+
+/** Sends the student's text to the model and returns its (not yet cleaned) answer. */
+export async function requestAnalysis(text: string, today: string): Promise<RawAnalysis> {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) throw new AnalyzerError("GEMINI_API_KEY is not set");
+
+    const ai = new GoogleGenAI({ apiKey });
+
+    // The main model first, then an optional backup. Each gets two tries when it is overloaded.
+    const models = [
+        ...new Set([process.env.ANALYSIS_MODEL || DEFAULT_MODEL, process.env.ANALYSIS_FALLBACK_MODEL || ""].filter(Boolean)),
+    ];
+
+    for (const model of models) {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+                return await askModel(ai, model, text, today);
+            } catch (error) {
+                // A wrong key, a bad answer or a timeout will not improve by retrying.
+                if (!isTransient(error)) throw error;
+                if (attempt === 1) await sleep(RETRY_DELAY_MS);
+            }
+        }
+    }
+    throw new AnalyzerError("The model is busy right now", true);
 }

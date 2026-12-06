@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
-import { SUBJECT_COLORS } from "@/lib/colors";
+import { pickSubjectColor } from "@/lib/colors";
 import type { CreateSubjectInput, UpdateSubjectInput } from "@/lib/validators/subjects";
 
 export function listSubjects(userId: string) {
@@ -14,9 +14,7 @@ export function findSubject(userId: string, id: string) {
 // The first palette color the user is not using yet; when all are taken, it starts over.
 async function nextColor(userId: string): Promise<string> {
     const rows = await prisma.subject.findMany({ where: { userId }, select: { color: true } });
-    const used = new Set(rows.map((row) => row.color.toLowerCase()));
-    const free = SUBJECT_COLORS.find((c) => !used.has(c.bg.toLowerCase()));
-    return (free ?? SUBJECT_COLORS[rows.length % SUBJECT_COLORS.length]).bg;
+    return pickSubjectColor(rows.map((row) => row.color));
 }
 
 export async function createSubject(userId: string, input: CreateSubjectInput) {

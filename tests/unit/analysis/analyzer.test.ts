@@ -2,11 +2,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const { generateContent } = vi.hoisted(() => ({ generateContent: vi.fn() }));
 
-vi.mock("@google/genai", () => ({
-    GoogleGenAI: class {
-        models = { generateContent };
-    },
-}));
+vi.mock("@google/genai", () => {
+    const GoogleGenAI = vi.fn(function (this: { models: { generateContent: typeof generateContent } }) {
+        this.models = { generateContent };
+    });
+    return { GoogleGenAI };
+});
 
 import { AnalyzerError, buildSystemPrompt, requestAnalysis } from "@/lib/analysis/analyzer";
 
@@ -17,6 +18,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     vi.stubEnv("ANALYSIS_MODEL", "");
+    vi.stubEnv("ANALYSIS_FALLBACK_MODEL", "");
 });
 
 afterEach(() => {
@@ -41,7 +43,7 @@ describe("requestAnalysis", () => {
 
         expect(generateContent).toHaveBeenCalledWith(
             expect.objectContaining({
-                model: "gemini-3.5-flash",
+                model: "gemini-3.5-flash-lite",
                 contents: expect.stringContaining("I have maths on Friday"),
                 config: expect.objectContaining({
                     responseMimeType: "application/json",
@@ -109,7 +111,7 @@ describe("requestAnalysis", () => {
         generateContent.mockReturnValue(new Promise(() => {}));
 
         const pending = expect(requestAnalysis("text", "2026-12-10")).rejects.toBeInstanceOf(AnalyzerError);
-        await vi.advanceTimersByTimeAsync(25_001);
+        await vi.advanceTimersByTimeAsync(20_001);
         await pending;
     });
 });

@@ -41,7 +41,7 @@ describe("requestAnalysis", () => {
 
         expect(generateContent).toHaveBeenCalledWith(
             expect.objectContaining({
-                model: "gemini-3.5-flash",
+                model: "gemini-3.5-flash-lite",
                 contents: expect.stringContaining("I have maths on Friday"),
                 config: expect.objectContaining({
                     responseMimeType: "application/json",

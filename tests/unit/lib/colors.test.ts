@@ -5,6 +5,7 @@ import {
     readableTextColor,
     subjectAccentColor,
     subjectTextColor,
+    pickSubjectColor,
 } from "@/lib/colors";
 
 describe("SUBJECT_COLORS", () => {
@@ -42,5 +43,21 @@ describe("readableTextColor", () => {
         expect(readableTextColor("#D4F23B")).toBe("#0f1b22");
         expect(readableTextColor("#0B0D0E")).toBe("#ffffff");
         expect(readableTextColor("#1F6F8B")).toBe("#ffffff");
+    });
+});
+
+describe("pickSubjectColor", () => {
+    it("starts with the first palette color", () => {
+        expect(pickSubjectColor([])).toBe("#FEE2E2");
+    });
+
+    it("skips colors already in use, ignoring case", () => {
+        expect(pickSubjectColor(["#fee2e2", "#E0F2FE"])).toBe("#ECFCCB");
+    });
+
+    it("starts over when every color is taken", () => {
+        const all = SUBJECT_COLORS.map((c) => c.bg);
+        expect(pickSubjectColor(all)).toBe("#FEE2E2");
+        expect(pickSubjectColor([...all, "#FEE2E2"])).toBe("#E0F2FE");
     });
 });
