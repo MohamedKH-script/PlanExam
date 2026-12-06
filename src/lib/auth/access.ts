@@ -1,5 +1,5 @@
 import type {Session} from "./session";
-const PROTECTED_PREFIXES = ["/dashboard", "/planning", "/verification", "/manual-entry","availability", "/profile"];
+const PROTECTED_PREFIXES = ["/dashboard", "/planning", "/describe", "/manual-entry","availability", "/profile"];
 const ADMIN_PREFIX = "/admin";
 const GUEST_ONLY_PATHS = ["/login", "/signup"];
 

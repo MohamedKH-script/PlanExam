@@ -5,6 +5,7 @@ import {
     cellsToSlots,
     isDayFull,
     slotsToCells,
+    formatMinutes,
 } from "@/lib/availability";
 import { availabilitySchema } from "@/lib/validators/availability";
 
@@ -80,5 +81,13 @@ describe("grid output vs the API validator", () => {
         const all = new Set<string>();
         for (let day = 0; day < 7; day++) HOURS.forEach((h) => all.add(cellKey(day, h)));
         expect(availabilitySchema.safeParse({ slots: cellsToSlots(all) }).success).toBe(true);
+    });
+    describe("formatMinutes", () => {
+        it("formats minutes after midnight as HH:MM", () => {
+            expect(formatMinutes(1080)).toBe("18:00");
+            expect(formatMinutes(390)).toBe("06:30");
+            expect(formatMinutes(0)).toBe("00:00");
+            expect(formatMinutes(1440)).toBe("24:00");
+        });
     });
 });

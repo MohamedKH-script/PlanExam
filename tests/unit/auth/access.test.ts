@@ -20,7 +20,7 @@ describe("public pages", () => {
 });
 
 describe("student pages", () => {
-    const pages = ["/dashboard", "/planning", "/verification", "/manual-entry", "/profile"];
+    const pages = ["/dashboard", "/planning", "/describe", "/manual-entry", "/profile"];
 
     it("sends visitors to the login page", () => {
         for (const page of pages) expect(decideAccess(page, null)).toEqual(redirectTo("/login"));

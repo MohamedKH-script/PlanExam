@@ -53,13 +53,12 @@ export const NAV_ITEMS: NavItem[] = [
         ),
     },
     {
-        href: "/verification",
-        label: "Verification",
-        ready: false,
+        href: "/describe",
+        label: "Describe",
+        ready: true,
         icon: (
             <Icon>
-                <circle cx="12" cy="12" r="9" />
-                <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+                <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
             </Icon>
         ),
     },

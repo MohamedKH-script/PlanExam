@@ -65,3 +65,8 @@ export function cellsToSlots(cells: ReadonlySet<string>): SlotDTO[] {
 export function isDayFull(cells: ReadonlySet<string>, day: number): boolean {
     return HOURS.every((hour) => cells.has(cellKey(day, hour)));
 }
+
+// 1080 -> "18:00", 1440 -> "24:00"
+export function formatMinutes(minutes: number): string {
+    return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
