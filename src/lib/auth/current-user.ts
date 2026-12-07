@@ -30,12 +30,11 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     };
 });
 
-export async function requireUser(): Promise<CurrentUser> {
+export async function requireUser():Promise<CurrentUser> {
     const user = await getCurrentUser();
-    if (!user) redirect("/login");
+    if(!user) redirect("/api/session-ended"); // clears a dead cookie, then goes to /login
     return user;
 }
-
 export async function requireAdmin(): Promise<CurrentUser> {
     const user = await requireUser();
     if (user.role !== "ADMIN") redirect("/dashboard");

@@ -103,7 +103,7 @@ describe("requireUser", () => {
     it("sends a visitor to /login", async () => {
         session.mockResolvedValue(null);
 
-        await expect(requireUser()).rejects.toThrow("REDIRECT:/login");
+        await expect(requireUser()).rejects.toThrow("REDIRECT:/api/session-ended");
     });
 });
 
@@ -118,7 +118,7 @@ describe("requireAdmin", () => {
     it("sends a visitor to /login", async () => {
         session.mockResolvedValue(null);
 
-        await expect(requireAdmin()).rejects.toThrow("REDIRECT:/login");
+        await expect(requireAdmin()).rejects.toThrow("REDIRECT:/api/session-ended");
     });
 
     it("sends a student to the dashboard", async () => {

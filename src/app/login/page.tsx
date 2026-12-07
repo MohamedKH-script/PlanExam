@@ -5,7 +5,13 @@ import { LoginForm } from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = { title: "Log in — PlanExam" };
 
-export default function LoginPage() {
+export default async function LoginPage({
+                                            searchParams,
+                                        }: {
+    searchParams: Promise<{ ended?: string }>;
+}) {
+    const { ended } = await searchParams;
+
     return (
         <AuthShell
             title="Welcome back"
@@ -22,6 +28,15 @@ export default function LoginPage() {
                 </>
             }
         >
+            {ended && (
+                <p
+                    role="status"
+                    className="mb-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger"
+                >
+                    Your session has ended because this account was suspended or removed. If you think
+                    that&apos;s a mistake, contact an administrator.
+                </p>
+            )}
             <LoginForm />
         </AuthShell>
     );
