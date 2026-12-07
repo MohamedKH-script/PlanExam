@@ -38,3 +38,7 @@ export async function parseBody<S extends z.ZodType>(
     }
     return { ok: true, data: parsed.data };
 }
+
+export function forbidden(message = "Forbidden") {
+    return Response.json({ error: message }, { status: 403 });
+}
