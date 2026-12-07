@@ -55,3 +55,18 @@ export function toAdminUserDTO(row: {
         subjectCount: row._count.subjects,
     };
 }
+
+// Whole percent of `part` in `total`; 0 when there is no total.
+export function percentOf(part: number, total: number): number {
+    return total === 0 ? 0 : Math.round((part / total) * 100);
+}
+
+// A link to the users list. Defaults are left out of the URL.
+export function usersHref(query: { q?: string; status?: "all" | "active" | "suspended"; page?: number }): string {
+    const params = new URLSearchParams();
+    if (query.q) params.set("q", query.q);
+    if (query.status && query.status !== "all") params.set("status", query.status);
+    if (query.page && query.page > 1) params.set("page", String(query.page));
+    const search = params.toString();
+    return search ? `/admin/users?${search}` : "/admin/users";
+}

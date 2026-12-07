@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bucketByDay, successRate, toAdminUserDTO } from "@/lib/admin";
+import {bucketByDay, percentOf, successRate, toAdminUserDTO, usersHref} from "@/lib/admin";
 
 describe("bucketByDay", () => {
     it("returns one entry per day, oldest first, ending today", () => {
@@ -68,5 +68,31 @@ describe("toAdminUserDTO", () => {
             createdAt: "2026-12-01T10:00:00.000Z",
             subjectCount: 4,
         });
+    });
+});
+
+describe("percentOf", () => {
+    it("rounds to a whole percent", () => {
+        expect(percentOf(1, 3)).toBe(33);
+        expect(percentOf(2, 3)).toBe(67);
+        expect(percentOf(5, 5)).toBe(100);
+    });
+
+    it("is 0 when there is no total", () => {
+        expect(percentOf(0, 0)).toBe(0);
+    });
+});
+
+describe("usersHref", () => {
+    it("leaves defaults out of the URL", () => {
+        expect(usersHref({})).toBe("/admin/users");
+        expect(usersHref({ q: "", status: "all", page: 1 })).toBe("/admin/users");
+    });
+
+    it("keeps the search, the status and the page, and encodes the text", () => {
+        expect(usersHref({ q: "ada lovelace", status: "suspended", page: 3 })).toBe(
+            "/admin/users?q=ada+lovelace&status=suspended&page=3",
+        );
+        expect(usersHref({ q: "a&b" })).toBe("/admin/users?q=a%26b");
     });
 });
